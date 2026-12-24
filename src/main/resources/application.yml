@@ -1,0 +1,72 @@
+# ── Server ─────────────────────────────────────────────────────────────────
+server:
+  port: 8080
+
+# ── Spring ──────────────────────────────────────────────────────────────────
+spring:
+  application:
+    name: eldercare-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/eldercare}
+    username: ${DB_USER:eldercare}
+    password: ${DB_PASSWORD:eldercare}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate        # Flyway owns the schema
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+# ── Security / JWT ──────────────────────────────────────────────────────────
+app:
+  jwt:
+    secret: ${JWT_SECRET:eldercare-research-secret-key-must-be-at-least-256-bits-long}
+    expiration-ms: 86400000    # 24 h
+
+  # Load-test endpoint toggle
+  load:
+    enabled: ${LOAD_ENABLED:true}
+
+# ── Actuator ────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true          # enables /actuator/health/liveness and /readiness
+      show-details: always
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true      # enables p50/p95/p99 histograms
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+    tags:
+      application: ${spring.application.name}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+# ── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.esu.eldercare: DEBUG

@@ -1,0 +1,5 @@
+# Seed profile – activated with: --spring.profiles.active=seed
+# No extra DB settings needed; inherits application.yml
+logging:
+  level:
+    com.esu.eldercare.seed: DEBUG
