@@ -2,7 +2,6 @@ package com.esu.eldercare.dto;
 
 import com.esu.eldercare.model.Reminder;
 import com.esu.eldercare.model.ReminderFrequency;
-
 import lombok.Builder;
 import lombok.Data;
 
