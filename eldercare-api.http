@@ -1,0 +1,240 @@
+### Eldercare Backend – Example HTTP Requests
+### Use with VS Code REST Client extension or IntelliJ HTTP Client
+
+@BASE = http://localhost:8080
+@TOKEN = {{login.response.body.token}}
+
+# ═══════════════════════════════════════════
+# AUTH
+# ═══════════════════════════════════════════
+
+### Register a new SENIOR user
+POST {{BASE}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username":  "alice_senior",
+  "email":     "alice@eldercare.local",
+  "password":  "Password123!",
+  "fullName":  "Alice Johnson",
+  "role":      "SENIOR"
+}
+
+---
+
+### Login (save token from response)
+# @name login
+POST {{BASE}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice_senior",
+  "password": "Password123!"
+}
+
+---
+
+### Login as default test accounts (created by seeder)
+POST {{BASE}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "senior.test",
+  "password": "Password123!"
+}
+
+---
+
+# ═══════════════════════════════════════════
+# REMINDERS (function 1)
+# ═══════════════════════════════════════════
+
+### Create a medicine reminder
+POST {{BASE}}/api/reminders
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "medicineName":  "Metformin",
+  "dosage":        "500mg",
+  "reminderTime":  "08:00:00",
+  "frequency":     "DAILY",
+  "notes":         "Take with breakfast"
+}
+
+---
+
+### List my reminders
+GET {{BASE}}/api/reminders
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### Mark reminder as taken (replace 1 with actual id)
+PATCH {{BASE}}/api/reminders/1/taken
+Authorization: Bearer {{TOKEN}}
+
+---
+
+# ═══════════════════════════════════════════
+# PHARMACY REQUESTS (function 2)
+# ═══════════════════════════════════════════
+
+### Create a pharmacy order
+POST {{BASE}}/api/pharmacy
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "medicineName": "Lisinopril 10mg",
+  "quantity":     30,
+  "requestType":  "ORDER",
+  "notes":        "Monthly supply"
+}
+
+---
+
+### List my pharmacy requests
+GET {{BASE}}/api/pharmacy/mine
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### List all requests (PHARMACY/ADMIN only)
+GET {{BASE}}/api/pharmacy
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### Update request status (PHARMACY/ADMIN only)
+PATCH {{BASE}}/api/pharmacy/1/status?status=PROCESSING
+Authorization: Bearer {{TOKEN}}
+
+---
+
+# ═══════════════════════════════════════════
+# BOOKINGS (function 3)
+# ═══════════════════════════════════════════
+
+### Create a caregiver booking (replace caregiverId with an actual CAREGIVER user id)
+POST {{BASE}}/api/bookings
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "caregiverId":   2,
+  "scheduledAt":   "2026-12-01T10:00:00+05:30",
+  "durationMins":  60,
+  "serviceType":   "Daily check-in",
+  "notes":         "Morning routine assistance"
+}
+
+---
+
+### List my bookings
+GET {{BASE}}/api/bookings/mine
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### Cancel a booking
+PATCH {{BASE}}/api/bookings/1/cancel
+Authorization: Bearer {{TOKEN}}
+
+---
+
+# ═══════════════════════════════════════════
+# EMERGENCY (function 4) – fast path
+# ═══════════════════════════════════════════
+
+### Create an emergency alert
+POST {{BASE}}/api/emergency
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "alertType": "FALL",
+  "location":  "Room 204"
+}
+
+---
+
+### List my emergency requests
+GET {{BASE}}/api/emergency/mine
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### Update emergency status (ADMIN/CAREGIVER)
+PATCH {{BASE}}/api/emergency/1/status?status=ACKNOWLEDGED
+Authorization: Bearer {{TOKEN}}
+
+---
+
+# ═══════════════════════════════════════════
+# NOTIFICATIONS (function 5)
+# ═══════════════════════════════════════════
+
+### List my notifications
+GET {{BASE}}/api/notifications
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### Mark notification as read
+PATCH {{BASE}}/api/notifications/1/read
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### Create notification (ADMIN only)
+POST {{BASE}}/api/notifications
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "userId":   1,
+  "title":    "Medicine reminder",
+  "body":     "It is time to take your Metformin.",
+  "category": "REMINDER"
+}
+
+---
+
+# ═══════════════════════════════════════════
+# LOAD TEST ENDPOINT
+# ═══════════════════════════════════════════
+
+### Burn CPU for 100ms (k6 target)
+GET {{BASE}}/api/load/cpu?ms=100
+Authorization: Bearer {{TOKEN}}
+
+---
+
+### Burn CPU for 500ms
+GET {{BASE}}/api/load/cpu?ms=500
+Authorization: Bearer {{TOKEN}}
+
+---
+
+# ═══════════════════════════════════════════
+# ACTUATOR / METRICS
+# ═══════════════════════════════════════════
+
+### Prometheus metrics scrape endpoint
+GET {{BASE}}/actuator/prometheus
+
+---
+
+### Liveness probe
+GET {{BASE}}/actuator/health/liveness
+
+---
+
+### Readiness probe
+GET {{BASE}}/actuator/health/readiness
+
+---
+
+### All metrics
+GET {{BASE}}/actuator/metrics
