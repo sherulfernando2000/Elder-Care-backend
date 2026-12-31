@@ -1,7 +1,6 @@
 package com.esu.eldercare.repository;
 
 import com.esu.eldercare.model.Notification;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

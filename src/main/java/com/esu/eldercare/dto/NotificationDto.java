@@ -2,9 +2,9 @@ package com.esu.eldercare.dto;
 
 import com.esu.eldercare.model.Notification;
 import com.esu.eldercare.model.NotificationCategory;
-
 import lombok.Builder;
 import lombok.Data;
+
 import java.time.OffsetDateTime;
 
 @Data @Builder

@@ -1,0 +1,537 @@
+{
+  "info": {
+    "name": "Eldercare Backend API",
+    "_postman_id": "e1d3c4a5-0000-4000-8000-000000000001",
+    "description": "University Research Project - Cloud-based Elderly Healthcare Platform.\n\nQuick flow:\n1. Run 'Auth -> Login (Seeded SENIOR)' (or Register User) - JWT token is saved automatically to {{token}}.\n2. Run 'Users -> Get My Profile' to save {{userId}}, and 'Users -> List Caregivers' to save {{caregiverId}}.\n3. Test Reminders, Pharmacy, Bookings, Emergency, Notifications, Load, and Actuator endpoints.\n4. Switch roles by running Login for CAREGIVER, PHARMACY, or ADMIN.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User (SENIOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set('token', data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice_senior\",\n  \"email\": \"alice@eldercare.local\",\n  \"password\": \"Password123!\",\n  \"fullName\": \"Alice Johnson\",\n  \"role\": \"SENIOR\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login (Seeded SENIOR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set('token', data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"senior.test\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login (Seeded CAREGIVER)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"caregiver.test\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login (Seeded PHARMACY)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pharmacy.test\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login (Seeded ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('token', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin.test\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set('userId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        },
+        {
+          "name": "List Caregivers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const list = pm.response.json();",
+                  "    if (list.length > 0) pm.environment.set('caregiverId', list[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/caregivers"
+          }
+        },
+        {
+          "name": "List All Users (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Get User By ID (ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Medicine Reminders",
+      "item": [
+        {
+          "name": "Create Reminder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('reminderId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Metformin\",\n  \"dosage\": \"500mg\",\n  \"reminderTime\": \"08:00:00\",\n  \"frequency\": \"DAILY\",\n  \"notes\": \"Take with breakfast\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reminders"
+          }
+        },
+        {
+          "name": "List My Reminders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reminders"
+          }
+        },
+        {
+          "name": "List Reminders For User (CAREGIVER/ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reminders/user/{{userId}}"
+          }
+        },
+        {
+          "name": "Mark Reminder As Taken",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/reminders/{{reminderId}}/taken"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Pharmacy Requests",
+      "item": [
+        {
+          "name": "Create Pharmacy Order/Refill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('pharmacyId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Lisinopril 10mg\",\n  \"quantity\": 30,\n  \"requestType\": \"ORDER\",\n  \"notes\": \"Monthly supply\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pharmacy"
+          }
+        },
+        {
+          "name": "List My Pharmacy Requests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pharmacy/mine"
+          }
+        },
+        {
+          "name": "List All Pharmacy Requests (PHARMACY/ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pharmacy"
+          }
+        },
+        {
+          "name": "Update Pharmacy Status (PHARMACY/ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/pharmacy/{{pharmacyId}}/status?status=PROCESSING",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pharmacy", "{{pharmacyId}}", "status"],
+              "query": [{ "key": "status", "value": "PROCESSING" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Caregiver Bookings",
+      "item": [
+        {
+          "name": "Create Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('bookingId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caregiverId\": {{caregiverId}},\n  \"scheduledAt\": \"2026-12-20T10:00:00Z\",\n  \"durationMins\": 60,\n  \"serviceType\": \"Daily check-in\",\n  \"notes\": \"Morning routine assistance\"\n}"
+            },
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "List My Bookings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bookings/mine"
+          }
+        },
+        {
+          "name": "List All Bookings (CAREGIVER/ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Emergency Requests",
+      "item": [
+        {
+          "name": "Create Emergency Alert (Fast Path)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('emergencyId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alertType\": \"FALL\",\n  \"location\": \"Room 204\"\n}"
+            },
+            "url": "{{baseUrl}}/api/emergency"
+          }
+        },
+        {
+          "name": "List My Emergency Alerts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/emergency/mine"
+          }
+        },
+        {
+          "name": "List All Emergency Alerts (CAREGIVER/ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/emergency"
+          }
+        },
+        {
+          "name": "Update Emergency Status (CAREGIVER/ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/emergency/{{emergencyId}}/status?status=ACKNOWLEDGED",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "emergency", "{{emergencyId}}", "status"],
+              "query": [{ "key": "status", "value": "ACKNOWLEDGED" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Notifications",
+      "item": [
+        {
+          "name": "Create Notification (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('notificationId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"title\": \"Medicine reminder\",\n  \"body\": \"It is time to take your Metformin.\",\n  \"category\": \"REMINDER\"\n}"
+            },
+            "url": "{{baseUrl}}/api/notifications"
+          }
+        },
+        {
+          "name": "List My Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/notifications"
+          }
+        },
+        {
+          "name": "Mark Notification As Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/notifications/{{notificationId}}/read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Load Test",
+      "item": [
+        {
+          "name": "Burn CPU (50ms)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/load/cpu?ms=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "load", "cpu"],
+              "query": [{ "key": "ms", "value": "50" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actuator & Metrics",
+      "item": [
+        {
+          "name": "Health (Overall)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Liveness Probe",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health/liveness"
+          }
+        },
+        {
+          "name": "Readiness Probe",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health/readiness"
+          }
+        },
+        {
+          "name": "Prometheus Metrics",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/prometheus"
+          }
+        },
+        {
+          "name": "Custom Counter Metric (eldercare.requests)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/metrics/eldercare.requests"
+          }
+        }
+      ]
+    }
+  ]
+}

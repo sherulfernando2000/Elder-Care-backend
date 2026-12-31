@@ -3,7 +3,6 @@ package com.esu.eldercare.dto;
 import com.esu.eldercare.model.PharmacyRequest;
 import com.esu.eldercare.model.PharmacyStatus;
 import com.esu.eldercare.model.RequestType;
-
 import lombok.Builder;
 import lombok.Data;
 
